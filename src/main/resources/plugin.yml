@@ -1,0 +1,31 @@
+name: ArmorPlus
+version: ${version}
+main: fr.drvm.armorplus.ArmorPlusPlugin
+api-version: "26.3"
+description: Cache l'armure ou change son apparence, sans toucher aux vrais objets.
+commands:
+  armor:
+    description: Change l'apparence de ton armure.
+    usage: /armor [hide|show|wear <nom>|menu|create <lien>]
+# Chaque action vérifie sa propre permission : /armor reste ouvert à qui n'en a qu'une partie.
+permissions:
+  armorplus.hide:
+    description: Cacher et réafficher sa propre armure.
+    default: true
+  armorplus.wear:
+    description: Porter une tenue ou une armure de joueur (menu, wear, pack).
+    default: true
+  armorplus.create:
+    description: Proposer ses propres armures avec /armor create.
+    default: true
+  armorplus.moderate:
+    description: Valider, refuser et supprimer les armures des joueurs. Les siennes sont publiées sans attendre.
+    default: op
+  armorplus.admin:
+    description: Recharger la configuration et changer l'apparence d'un autre joueur. Donne toutes les autres.
+    default: op
+    children:
+      armorplus.hide: true
+      armorplus.wear: true
+      armorplus.create: true
+      armorplus.moderate: true

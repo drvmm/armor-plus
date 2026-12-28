@@ -1,0 +1,54 @@
+# Compile le plugin sur le VPS (runner auto-hébergé) et publie le jar.
+# Volontairement sans déclencheur pull_request : le code d'une PR externe ne doit jamais
+# s'exécuter sur le VPS. Seuls les pushs sur main et les tags du propriétaire lancent ce workflow.
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  build:
+    runs-on: [self-hosted, linux, armor-plus]
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # Priorité basse et sans démon Gradle : le VPS héberge d'autres services.
+      - name: Compiler et tester
+        run: nice -n 15 ./gradlew --no-daemon --max-workers=2 build
+
+      - name: Préparer le jar
+        run: |
+          jar=$(ls build/libs/ArmorPlus-*.jar | head -1)
+          cp "$jar" build/libs/ArmorPlus.jar
+          echo "JAR=$jar" >> "$GITHUB_ENV"
+
+      # Chaque push sur main remplace la pré-version « dev » :
+      # https://github.com/drvmm/armor-plus/releases/download/dev/ArmorPlus.jar
+      - name: Publier la version de développement
+        if: github.ref == 'refs/heads/main'
+        run: |
+          gh release delete dev --cleanup-tag --yes 2>/dev/null || true
+          gh release create dev build/libs/ArmorPlus.jar "$JAR" build/libs/example-pack.zip \
+            --target "$GITHUB_SHA" --prerelease --title "Dernière version de main" \
+            --notes "Compilée automatiquement depuis ${GITHUB_SHA::7}. Version stable : la dernière release taguée."
+
+      # Un tag vX.Y.Z publie une version stable :
+      # https://github.com/drvmm/armor-plus/releases/latest/download/ArmorPlus.jar
+      - name: Publier la version stable
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          gh release create "$GITHUB_REF_NAME" build/libs/ArmorPlus.jar "$JAR" build/libs/example-pack.zip \
+            --verify-tag --latest --title "Armor+ ${GITHUB_REF_NAME#v}" --generate-notes

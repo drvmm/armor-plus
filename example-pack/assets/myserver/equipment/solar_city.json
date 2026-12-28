@@ -1,0 +1,6 @@
+{
+  "layers": {
+    "humanoid": [ { "texture": "myserver:solar_city" } ],
+    "humanoid_leggings": [ { "texture": "myserver:solar_city" } ]
+  }
+}

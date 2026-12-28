@@ -1,0 +1,171 @@
+# Armor+ - après modification : /armor reload
+
+# false : le plugin ne fait plus que cacher et réafficher l'armure (/armor, /armor hide, /armor show).
+# Ni tenues, ni menu, ni armures créées par les joueurs. Rien n'est supprimé : tout revient en remettant true.
+custom-armor: true
+
+# Secondes minimales entre deux changements d'apparence d'un même joueur.
+change-cooldown: 1.0
+
+# Tenues proposées dans /armor menu et /armor wear <nom>.
+#
+# <nom>:                    a-z, 0-9, _ et -
+#   name: texte affiché     (couleurs MiniMessage : <red>, <#ff8800>...)
+#   icon: objet du menu     (iron_chestplate, leather_chestplate...)
+#   restricted: true        demande la permission armorplus.look.<nom> (cités, grades...)
+#   pieces:
+#     all / helmet / chestplate / leggings / boots :
+#       hidden              pièce invisible
+#       real                vraie apparence (c'est aussi le cas d'une pièce non citée)
+#       ou une description :
+#         model: leather, copper, chainmail, iron, gold, diamond, netherite, turtle_scute (casque)
+#                 ou un modèle de pack de ressources : "myserver:city"
+#         color: "#RRGGBB"  (modèle leather, ou modèle teintable d'un pack)
+#         trim: { pattern: ..., material: ... }
+#           motifs : bolt coast dune eye flow host raiser rib sentry shaper silence snout spire tide vex ward
+#                    wayfinder wild
+#           matériaux : amethyst copper diamond emerald gold iron lapis netherite quartz redstone resin
+#         glint: true / false   (reflet d'enchantement ; non précisé = celui du vrai objet)
+looks:
+  no_helmet:
+    name: "Sans casque"
+    icon: iron_helmet
+    pieces:
+      helmet: hidden
+
+  royal_guard:
+    name: "<gold>Garde royale"
+    icon: golden_chestplate
+    pieces:
+      all:
+        model: gold
+        trim: { pattern: silence, material: netherite }
+        glint: false
+      leggings:
+        model: netherite
+        trim: { pattern: silence, material: gold }
+        glint: false
+
+  shadow:
+    name: "<dark_gray>Ombre"
+    icon: leather_chestplate
+    pieces:
+      all:
+        model: leather
+        color: "#16161D"
+        trim: { pattern: eye, material: amethyst }
+        glint: false
+
+  # Armures de cité : réservées aux membres.
+  # Exemple avec LuckPerms : /lp group red_city permission set armorplus.look.red_city true
+  red_city:
+    name: "<red>Cité rouge"
+    icon: leather_chestplate
+    restricted: true
+    pieces:
+      all:
+        model: leather
+        color: "#A01818"
+        trim: { pattern: sentry, material: gold }
+        glint: false
+      helmet:
+        model: iron
+        trim: { pattern: sentry, material: redstone }
+        glint: false
+
+  blue_city:
+    name: "<blue>Cité bleue"
+    icon: leather_chestplate
+    restricted: true
+    pieces:
+      all:
+        model: leather
+        color: "#1C3FA8"
+        trim: { pattern: coast, material: quartz }
+        glint: false
+      helmet:
+        model: iron
+        trim: { pattern: coast, material: lapis }
+        glint: false
+
+  # Textures entièrement personnalisées : demande le pack de ressources (dossier example-pack du projet). Sans le pack,
+  # la pièce serait invisible, d'où cet exemple désactivé.
+  # solar_city:
+  #   name: "<#E2A82C>Cité solaire"
+  #   icon: golden_chestplate
+  #   restricted: true
+  #   pieces:
+  #     all: { model: "myserver:solar_city", glint: false }
+
+# Armures dessinées par les joueurs : /armor create <lien vers une image PNG>
+creations:
+  enabled: true
+  # Un joueur ayant armorplus.moderate doit accepter chaque armure (/armor pending) avant que les autres la voient.
+  # false : publication immédiate, sans contrôle de ce que montrent les images.
+  moderation: true
+  # Nombre d'armures par joueur, puis pour tout le serveur.
+  max-per-player: 3
+  max-total: 100
+  # Secondes entre deux essais d'un même joueur.
+  cooldown: 30
+  # Seuls sites depuis lesquels le serveur télécharge une image. N'ajoute jamais une adresse de ton réseau interne.
+  sites:
+    - textures.minecraft.net
+    - i.imgur.com
+    - i.ibb.co
+    - cdn.discordapp.com
+    - media.discordapp.net
+    - raw.githubusercontent.com
+    - files.catbox.moe
+  # Les joueurs reçoivent les textures par le port du serveur Minecraft. À remplir seulement derrière un proxy
+  # (Velocity, TCPShield...) : adresse directe de ce serveur, par exemple "http://203.0.113.5:25565".
+  public-address: ""
+
+# Format MiniMessage. Un message vide ("") n'est pas envoyé.
+messages:
+  armor-hidden: "<green>Armure cachée. Elle te protège toujours."
+  armor-shown: "<yellow>Ta vraie armure est visible."
+  look-applied: "<green>Tenue appliquée : <look>"
+  unknown-look: "<red>Cette tenue n'existe pas. Essaie /armor menu."
+  look-restricted: "<red>Cette tenue est réservée."
+  too-fast: "<red>Attends un peu avant de changer encore."
+  help: "<yellow>/armor [hide | show | wear <nom> | menu]"
+  help-simple: "<yellow>/armor [hide | show]"
+  feature-disabled: "<red>Cette fonction est désactivée sur ce serveur."
+  no-permission: "<red>Tu n'as pas la permission."
+  player-required: "<red>Précise un joueur."
+  player-not-found: "<red>Joueur introuvable."
+  player-changed: "<green>Apparence de <player> modifiée."
+  player-no-access: "<red><player> n'a pas accès à cette tenue."
+  config-reloaded: "<green>Configuration rechargée."
+  config-invalid: "<red>config.yml est invalide : rien n'a changé, voir la console."
+  # Armures des joueurs
+  creation-help: "<yellow>/armor create <white>\\<lien https vers un PNG> [nom] [lien des jambières]"
+  creation-downloading: "<gray>Téléchargement de l'image..."
+  creation-preview: "<aqua><click:open_url:'<url>'><hover:show_text:'Voir l’image'>[Voir l'aperçu]</hover></click>"
+  creation-submitted: "<green>Armure <white><name></white> envoyée. Elle attend la validation d’un modérateur."
+  creation-published: "<green>Armure <white><name></white> publiée ! <aqua><click:run_command:'/armor wear <id>'>[La porter]</click>"
+  creation-new: "<gray>Nouvelle armure : <white><name></white> par <author>. <aqua><click:run_command:'/armor pack'>[Charger les textures]</click>"
+  creation-rejected: "<red>Ton armure <white><name></white> a été refusée."
+  creation-to-review: "<yellow>Armure à valider : <white><name></white> par <author> <green><click:run_command:'/armor approve <id> <code>'>[Valider]</click> <red><click:run_command:'/armor reject <id> <code>'>[Refuser]</click>"
+  creations-pending: "<yellow>Armures à valider : <white><count></white> <aqua><click:run_command:'/armor pending'>[Voir]</click>"
+  creation-approved: "<green>Armure <white><name></white> validée."
+  creation-deleted: "<yellow>Armure <white><name></white> supprimée."
+  creation-replaced: "<red>Cette armure a été remplacée depuis ce message. Revois-la avec /armor pending."
+  creation-not-found: "<red>Aucune armure de joueur ne correspond à ce nom."
+  creation-pack-prompt: "Textures des armures créées par les joueurs. Sans elles, tu verras les vraies armures."
+  creation-pack-sent: "<gray>Envoi des textures. Si rien ne se passe, autorise les packs de ressources de ce serveur."
+  creation-invalid-link: "<red>Il faut un lien complet commençant par https://"
+  creation-site-not-allowed: "<red>Site non autorisé. Sites acceptés : <white><sites>"
+  creation-download-failed: "<red>Image impossible à récupérer. Il faut un lien direct vers un PNG de 256 Ko au plus."
+  creation-invalid-image: "<red>Ce fichier n'est pas une image PNG valide."
+  creation-wrong-size: "<red>Mauvaise taille : il faut une texture d'armure 64x32 ou un skin 64x64 (ou x2, x4)."
+  creation-invalid-leggings: "<red>Avec deux liens, les deux images doivent être des textures d'armure 64x32 (ou x2, x4)."
+  creation-empty-image: "<red>Cette image ne contient rien à l'emplacement de l'armure."
+  creation-invalid-name: "<red>Nom invalide : 2 à 24 lettres sans accent, chiffres, _ ou -."
+  creation-name-taken: "<red>Tu as déjà une armure de ce nom, ou le serveur propose une tenue qui le porte."
+  creation-ambiguous: "<red>Plusieurs joueurs ont une armure de ce nom. Précise laquelle : <white><choices>"
+  creation-quota: "<red>Tu as déjà <maximum> armures. Supprime-en une avec /armor delete \\<nom>."
+  creation-server-full: "<red>Le serveur a atteint son nombre maximal d'armures."
+  creation-in-progress: "<red>Une création est déjà en cours, réessaie dans un instant."
+  creation-disabled: "<red>La création d'armures est désactivée."
