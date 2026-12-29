@@ -121,7 +121,7 @@ creations:
   # (Velocity, TCPShield...) : adresse directe de ce serveur, par exemple "http://203.0.113.5:25565".
   public-address: ""
 
-# Format MiniMessage. Un message vide ("") n'est pas envoyé.
+# Format MiniMessage. Un message vide ("") n'est ni envoyé ni affiché.
 messages:
   armor-hidden: "<green>Armure cachée. Elle te protège toujours."
   armor-shown: "<yellow>Ta vraie armure est visible."
@@ -169,3 +169,17 @@ messages:
   creation-server-full: "<red>Le serveur a atteint son nombre maximal d'armures."
   creation-in-progress: "<red>Une création est déjà en cours, réessaie dans un instant."
   creation-disabled: "<red>La création d'armures est désactivée."
+  # Textes du menu
+  menu-title: "Apparence de l'armure"
+  menu-server: "Tenues du serveur"
+  menu-real-armor: "Vraie armure"
+  menu-hidden: "Armure cachée"
+  menu-current: "Tenue actuelle"
+  menu-history: "Dernières tenues portées"
+  menu-history-empty: "Aucune pour l'instant"
+  menu-creations: "Mes créations"
+  menu-creations-empty: "Ajoute la tienne : /armor create \\<lien>"
+  menu-pending: "En attente de validation"
+  menu-unavailable: "Pas encore disponible"
+  menu-next: "Suite"
+  menu-page: "Page <page> sur <pages>"

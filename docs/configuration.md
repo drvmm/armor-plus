@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/branding/header-configuration.svg" width="100%" alt="Configuration"></p>
 
-<p align="center"><a href="../README.md">Accueil</a> · <a href="installation.md">Installation</a> · <a href="commands.md">Commandes</a> · <a href="permissions.md">Permissions</a> · <a href="appearances.md">Apparences</a> · <b>Configuration</b> · <a href="custom-armors.md">Création</a> · <a href="faq.md">FAQ</a></p>
+<p align="center"><a href="../README.fr.md">Accueil</a> · <a href="installation.md">Installation</a> · <a href="commands.md">Commandes</a> · <a href="permissions.md">Permissions</a> · <a href="appearances.md">Apparences</a> · <b>Configuration</b> · <a href="custom-armors.md">Création</a> · <a href="faq.md">FAQ</a></p>
 
 [Fonctions actives](#choisir-ce-qui-est-activé) · [Tenues](#ajouter-une-tenue) · [Créations](#créations-des-joueurs) · [Messages](#messages)
 
@@ -146,7 +146,7 @@ le restent : traite-les avec `/armor pending`.
 ## Messages
 
 Les textes de `messages` utilisent le format [MiniMessage](https://docs.papermc.io/adventure/minimessage/format/). Un message
-vide n'est pas envoyé :
+vide n'est ni envoyé ni affiché. Les clés `menu-…` sont les textes du menu :
 
 ```yaml
 messages:
@@ -206,6 +206,19 @@ Garde les variables du texte d'origine, comme `<look>` ou `<player>`, surtout da
 | `creation-server-full` | Le serveur a atteint son nombre maximal d'armures. | aucune |
 | `creation-in-progress` | Une création est déjà en cours, réessaie dans un instant. | aucune |
 | `creation-disabled` | La création d'armures est désactivée. | aucune |
+| `menu-title` | Apparence de l'armure | aucune |
+| `menu-server` | Tenues du serveur | aucune |
+| `menu-real-armor` | Vraie armure | aucune |
+| `menu-hidden` | Armure cachée | aucune |
+| `menu-current` | Tenue actuelle | aucune |
+| `menu-history` | Dernières tenues portées | aucune |
+| `menu-history-empty` | Aucune pour l'instant | aucune |
+| `menu-creations` | Mes créations | aucune |
+| `menu-creations-empty` | Ajoute la tienne : /armor create &lt;lien&gt; | aucune |
+| `menu-pending` | En attente de validation | aucune |
+| `menu-unavailable` | Pas encore disponible | aucune |
+| `menu-next` | Suite | aucune |
+| `menu-page` | Page `<page>` sur `<pages>` | `<page>`, `<pages>` |
 
 </details>
 

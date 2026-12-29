@@ -14,6 +14,7 @@ import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.EquipmentSlot;
 import org.bukkit.Bukkit;
@@ -46,6 +47,7 @@ final class LookMenu implements InventoryHolder {
     private final ArmorPlusPlugin plugin;
     private final LookService service;
     private final LookSelector selector;
+    private final Messages texts;
     private final Optional<String> current;
     private final Inventory inventory;
     /** Effet de chaque bouton, par case. */
@@ -61,26 +63,27 @@ final class LookMenu implements InventoryHolder {
         this.plugin = plugin;
         this.service = service;
         this.selector = selector;
+        texts = plugin.settings().messages();
         current = service.current(viewer);
         boolean creationsEnabled = plugin.settings().creationsEnabled();
         int rows = creationsEnabled ? OWN_ROW + 1 : HISTORY_ROW + 1;
-        inventory = Bukkit.createInventory(this, rows * COLUMNS, Component.text("Apparence de l'armure"));
+        inventory = Bukkit.createInventory(this, rows * COLUMNS, texts.get("menu-title"));
 
-        title(0, SERVER_ROWS, Material.YELLOW_STAINED_GLASS_PANE, "Tenues du serveur", null);
+        title(0, SERVER_ROWS, Material.YELLOW_STAINED_GLASS_PANE, texts.get("menu-server"), Component.empty());
         fill(0, SERVER_ROWS, serverChoices(viewer), serverPage, page -> open(viewer, page, ownPage));
 
         separator(HISTORY_ROW - 1);
         List<Choice> worn = service.history(viewer).stream()
             .filter(look -> Permissions.canChoose(viewer, look)).map(this::choice).toList();
-        title(HISTORY_ROW, 1, Material.LIGHT_BLUE_STAINED_GLASS_PANE, "Dernières tenues portées",
-            worn.isEmpty() ? "Aucune pour l'instant" : null);
+        title(HISTORY_ROW, 1, Material.LIGHT_BLUE_STAINED_GLASS_PANE, texts.get("menu-history"),
+            worn.isEmpty() ? texts.get("menu-history-empty") : Component.empty());
         fill(HISTORY_ROW, 1, worn, 0, page -> { });
 
         if (creationsEnabled) {
             separator(OWN_ROW - 1);
             List<Choice> own = plugin.creationsOf(viewer).stream().map(creation -> ownChoice(viewer, creation)).toList();
-            title(OWN_ROW, 1, Material.LIME_STAINED_GLASS_PANE, "Mes créations",
-                own.isEmpty() ? "Ajoute la tienne : /armor create <lien>" : null);
+            title(OWN_ROW, 1, Material.LIME_STAINED_GLASS_PANE, texts.get("menu-creations"),
+                own.isEmpty() ? texts.get("menu-creations-empty") : Component.empty());
             fill(OWN_ROW, 1, own, ownPage, page -> open(viewer, serverPage, page));
         }
     }
@@ -96,7 +99,8 @@ final class LookMenu implements InventoryHolder {
     private List<Choice> serverChoices(Player viewer) {
         List<Choice> choices = new ArrayList<>();
         choices.add(new Choice(
-            button(Material.ARMOR_STAND, Component.text("Vraie armure"), null, current.isEmpty()), selector::reset));
+            button(Material.ARMOR_STAND, texts.get("menu-real-armor"), Component.empty(), current.isEmpty()),
+            selector::reset));
         selector.choices(viewer).stream().filter(look -> look.authorId() == null).map(this::choice)
             .forEach(choices::add);
         return choices;
@@ -104,7 +108,8 @@ final class LookMenu implements InventoryHolder {
 
     private Choice choice(ArmorLook look) {
         boolean selected = current.filter(look.id()::equals).isPresent();
-        ItemStack button = button(look.icon(), look.name(), null, selected);
+        Component name = look == ArmorLook.HIDDEN ? texts.get("menu-hidden") : look.name();
+        ItemStack button = button(look.icon(), name, Component.empty(), selected);
         return new Choice(withColors(button, look.piece(EquipmentSlot.CHEST)),
             player -> selector.select(player, look.id()));
     }
@@ -115,8 +120,8 @@ final class LookMenu implements InventoryHolder {
         if (look != null) {
             return choice(look);
         }
-        String reason = creation.published() ? "Pas encore disponible" : "En attente de validation";
-        return new Choice(button(Material.PAPER, creation.displayName(), reason, false), null);
+        String reason = creation.published() ? "menu-unavailable" : "menu-pending";
+        return new Choice(button(Material.PAPER, creation.displayName(), texts.get(reason), false), null);
     }
 
     /** Remplit une zone, à droite de son titre. */
@@ -128,8 +133,10 @@ final class LookMenu implements InventoryHolder {
             put(slot(firstRow, index - page.first()), choice.button(), choice.action());
         }
         if (page.count() > 1) {
-            String position = "Page " + (page.number() + 1) + " sur " + page.count();
-            put(slot(firstRow, capacity - 1), button(Material.ARROW, Component.text("Suite"), position, false),
+            Component position = texts.get("menu-page",
+                Placeholder.unparsed("page", Integer.toString(page.number() + 1)),
+                Placeholder.unparsed("pages", Integer.toString(page.count())));
+            put(slot(firstRow, capacity - 1), button(Material.ARROW, texts.get("menu-next"), position, false),
                 player -> openPage.accept(page.number() + 1));
         }
     }
@@ -138,9 +145,9 @@ final class LookMenu implements InventoryHolder {
         return (firstRow + position / CHOICES_PER_ROW) * COLUMNS + 1 + position % CHOICES_PER_ROW;
     }
 
-    private void title(int firstRow, int rows, Material pane, String title, @Nullable String hint) {
+    private void title(int firstRow, int rows, Material pane, Component title, Component hint) {
         for (int row = firstRow; row < firstRow + rows; row++) {
-            put(row * COLUMNS, button(pane, Component.text(title), hint, false), null);
+            put(row * COLUMNS, button(pane, title, hint, false), null);
         }
     }
 
@@ -164,24 +171,26 @@ final class LookMenu implements InventoryHolder {
         return inventory;
     }
 
-    private static ItemStack button(Material icon, Component name, @Nullable String note, boolean selected) {
+    /** Un bouton, avec sa note éventuelle : un texte vide n'ajoute pas de ligne. */
+    private ItemStack button(Material icon, Component name, Component note, boolean selected) {
         ItemStack button = ItemStack.of(icon);
         button.setData(DataComponentTypes.ITEM_NAME, name);
         button.setData(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, selected);
         button.unsetData(DataComponentTypes.ATTRIBUTE_MODIFIERS);
         List<Component> details = new ArrayList<>(2);
-        if (note != null) {
-            details.add(detail(note));
-        }
+        addDetail(details, note);
         if (selected) {
-            details.add(detail("Tenue actuelle"));
+            addDetail(details, texts.get("menu-current"));
         }
         button.lore(details);
         return button;
     }
 
-    private static Component detail(String text) {
-        return Component.text(text).decoration(TextDecoration.ITALIC, false);
+    /** Minecraft met ces lignes en italique, sauf indication contraire. */
+    private static void addDetail(List<Component> details, Component text) {
+        if (!text.equals(Component.empty())) {
+            details.add(text.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE));
+        }
     }
 
     /** Donne à l'icône l'ornement et la teinture du plastron. */
