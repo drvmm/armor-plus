@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/branding/header-custom-armors.svg" width="100%" alt="Création d'armures"></p>
 
-<p align="center"><a href="../README.md">Accueil</a> · <a href="installation.md">Installation</a> · <a href="commands.md">Commandes</a> · <a href="permissions.md">Permissions</a> · <a href="appearances.md">Apparences</a> · <a href="configuration.md">Configuration</a> · <b>Création</b> · <a href="faq.md">FAQ</a></p>
+<p align="center"><a href="../README.fr.md">Accueil</a> · <a href="installation.md">Installation</a> · <a href="commands.md">Commandes</a> · <a href="permissions.md">Permissions</a> · <a href="appearances.md">Apparences</a> · <a href="configuration.md">Configuration</a> · <b>Création</b> · <a href="faq.md">FAQ</a></p>
 
 Crée une tenue à partir d’un skin ou d’une texture d’armure. Seul l’auteur peut la porter. Pour la voir sur lui, chaque joueur doit accepter le pack de ressources du serveur.
 

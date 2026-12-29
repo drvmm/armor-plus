@@ -1,5 +1,5 @@
 #!/bin/bash
-# Exporte en PNG les visuels à envoyer sur Modrinth et Hangar, dans docs/assets/exports/.
+# Exporte en PNG les visuels à envoyer sur GitHub, Modrinth et Hangar, dans docs/assets/exports/.
 # Demande Google Chrome ou Chromium (variable CHROME pour un autre chemin).
 set -euo pipefail
 
@@ -20,6 +20,8 @@ export_png() {
 
 image() { echo "<img src='file://$assets/$1.svg' width='$2'>"; }
 
+# Image de partage du dépôt GitHub : la bannière anglaise, centrée dans le format demandé (1 Mo maximum).
+export_png social 1280 640 "<div style='padding-top:107px'>$(image en/branding/ArmorPlus 1280)</div>"
 export_png icon 512 512 "$(image branding/logo 512)"
 export_png banner 1200 400 "$(image branding/ArmorPlus 1200)"
 export_png before-after 1200 672 "$(image illustrations/before-after 1200)"

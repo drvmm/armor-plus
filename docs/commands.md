@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/branding/header-commands.svg" width="100%" alt="Commandes"></p>
 
-<p align="center"><a href="../README.md">Accueil</a> · <a href="installation.md">Installation</a> · <b>Commandes</b> · <a href="permissions.md">Permissions</a> · <a href="appearances.md">Apparences</a> · <a href="configuration.md">Configuration</a> · <a href="custom-armors.md">Création</a> · <a href="faq.md">FAQ</a></p>
+<p align="center"><a href="../README.fr.md">Accueil</a> · <a href="installation.md">Installation</a> · <b>Commandes</b> · <a href="permissions.md">Permissions</a> · <a href="appearances.md">Apparences</a> · <a href="configuration.md">Configuration</a> · <a href="custom-armors.md">Création</a> · <a href="faq.md">FAQ</a></p>
 
 `/armor` est la seule commande racine. Remplace les arguments entre `< >`, omets ceux entre `[ ]` si tu n’en as pas besoin et retire les délimiteurs. **Tab** propose les actions activées et autorisées.
 

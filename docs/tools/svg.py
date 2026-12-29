@@ -37,8 +37,9 @@ def measure(content, size, style):
     return sum(GLYPHS[style][character][0] for character in content) * size / 1000
 
 
-def text(x, y, content, size, fill=SNOW, style="body", anchor="start", fit=None):
-    """Texte converti en tracés : même rendu partout. fit réduit la taille pour ne jamais dépasser cette largeur."""
+def text(x, y, content, size, fill=SNOW, style="body", anchor="start", fit=None, spacing=0):
+    """Texte converti en tracés : même rendu partout. fit réduit la taille pour ne jamais dépasser cette largeur.
+    spacing écarte (ou resserre) les lettres d'un texte aligné à gauche, en pixels."""
     if fit and measure(content, size, style) > fit:
         size *= fit / measure(content, size, style)
     x -= {"start": 0, "middle": .5, "end": 1}[anchor] * measure(content, size, style)
@@ -47,7 +48,7 @@ def text(x, y, content, size, fill=SNOW, style="body", anchor="start", fit=None)
         width, path = GLYPHS[style][character]
         if path:
             parts.append(f'<path transform="translate({position})" d="{path}"/>')
-        position += width
+        position += width + round(spacing / scale)
     return f'<g transform="translate({number(x)} {number(y)}) scale({scale:.5f})" fill="{fill}">{"".join(parts)}</g>'
 
 

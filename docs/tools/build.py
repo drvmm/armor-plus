@@ -1,11 +1,13 @@
 """Génère tous les visuels de la documentation : python3 docs/tools/build.py
 
 Les couleurs, les dimensions et les versions viennent de theme.py, les dessins de components.py.
-La bannière originale est une source, jamais une sortie du générateur.
+La bannière originale est une source, jamais une sortie du générateur. Les visuels du README existent aussi en anglais,
+dans docs/assets/en/, avec les textes de language.py.
 """
 import components as c
 import templates
 from icons import ICONS, icon
+from language import english
 from svg import document
 from theme import ASSETS, DIAMOND, JAVA, LAVENDER, MINECRAFT, VERSION
 
@@ -32,6 +34,7 @@ NAVIGATION = {
 BADGES = {
     "version": ("tag", "Version", VERSION), "minecraft": ("cube", "Minecraft", MINECRAFT),
     "paper": ("paper", "Serveur", "Paper"), "java": ("java", "Java", JAVA), "client": ("player", "Client", "sans mod"),
+    "license": ("book", "Licence", "GPL-3.0"),
 }
 
 FEATURES = {
@@ -44,26 +47,37 @@ FEATURES = {
 }
 
 
-def files():
-    yield "branding/logo", c.logo()
+def readme_files():
+    """Les visuels du README, dans la langue en cours."""
     yield "branding/footer", c.footer()
-    for name, values in HEADERS.items():
-        yield f"branding/header-{name}", c.header(*values)
     for name, values in BADGES.items():
         yield f"badges/{name}", c.badge(*values)
     for name, values in NAVIGATION.items():
         yield f"navigation/{name}", c.button(*values)
-    for name in ICONS:
-        yield f"icons/{name}", document(16, 16, name, icon(name, 0, 0, 16))
-    for name in ("diamond", "amethyst", "experience", "enchant", "fragments"):
-        yield f"dividers/{name}", getattr(c, f"divider_{name}")()
     for name, values in FEATURES.items():
         yield f"features/{name}", c.feature(*values)
     for name in c.LOOKS:
         yield f"armors/{name}", c.look_card(name)
+    yield "illustrations/before-after", c.before_after()
+    yield "illustrations/roleplay", c.roleplay()
+
+
+def files():
+    yield from readme_files()
+    with english():
+        yield "en/branding/ArmorPlus", c.english_banner()
+        for name, content in readme_files():
+            yield f"en/{name}", content
+    yield "branding/logo", c.logo()
+    for name, values in HEADERS.items():
+        yield f"branding/header-{name}", c.header(*values)
+    for name in ICONS:
+        yield f"icons/{name}", document(16, 16, name, icon(name, 0, 0, 16))
+    for name in ("diamond", "amethyst", "experience", "enchant", "fragments"):
+        yield f"dividers/{name}", getattr(c, f"divider_{name}")()
+    for name in c.LOOKS:
         yield f"backgrounds/{name}", c.look_background(name)
-    for name in ("before_after", "how_it_works", "creation_flow", "permission_tree", "menu_zones", "pack_notice",
-                 "roleplay", "texture_files"):
+    for name in ("how_it_works", "creation_flow", "permission_tree", "menu_zones", "pack_notice", "texture_files"):
         yield f"illustrations/{name.replace('_', '-')}", getattr(c, name)()
     for name in templates.TEMPLATES:
         yield f"illustrations/texture-{name}", c.texture_map(name)

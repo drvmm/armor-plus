@@ -1,15 +1,17 @@
 """Les composants graphiques de la documentation. Chaque fonction renvoie un SVG complet et autonome."""
 import random
+import re
 from xml.etree import ElementTree as ET
 
 from cavern import edge_art, geode, landscape, stage
 from icons import icon
+from language import t
 from svg import (block_width, blocks, box, cluster, cube, document, glow, light, measure, paragraph,
                  particles, pill, pixelated, text)
 from theme import (AMETHYST, ASSETS, BORDER, CYAN, DIAMOND, LAVENDER, MIDNIGHT, MODELS, NAVY, OBSIDIAN, RENDERS,
                    SCREENSHOTS, SLATE, SNOW, WIDE)
 
-TAGLINE = "Change de style, garde ta protection."
+EYEBROW, TAGLINE = "Plugin Paper", "Change de style, garde ta protection."
 AMBIENT = (DIAMOND, CYAN, LAVENDER, "#1FB5C4")
 
 
@@ -44,6 +46,26 @@ def logo():
     return document(256, 256, "Armor+", body, glow("blue", CYAN, .4) + glow("purple", AMETHYST, .45), radius=52)
 
 
+def english_banner():
+    """La bannière officielle, dont seuls les textes changent : même image, même mot-symbole, même place."""
+    banner = (ASSETS / "branding/ArmorPlus.svg").read_text("utf-8")
+    scene = "Une armure en diamant se transforme en tenue Ombre dans une grotte d’améthyste."
+    for before, after in (
+        ('xml:lang="fr"', 'xml:lang="en"'),
+        (f">Armor+ — {EYEBROW}</title>", f">Armor+ — {t(EYEBROW)}</title>"),
+        (f">{TAGLINE} {scene}</desc>", f">{t(TAGLINE)} {t(scene)}</desc>"),
+        (rf'<path aria-label="{EYEBROW.upper()}"[^>]*/>',
+         text(211, 228, t(EYEBROW).upper(), 35, "#A5EAFA", "title", spacing=6)),
+        (rf'<path aria-label="{re.escape(TAGLINE)}"[^>]*/>',
+         text(130, 527, t(TAGLINE), 45, "#E0E5F6", "medium", spacing=-2)),
+    ):
+        pattern = before if before.startswith("<path") else re.escape(before)
+        banner, count = re.subn(pattern, lambda _: after, banner)
+        if count != 1:
+            raise ValueError(f"ArmorPlus.svg : {before} trouvé {count} fois")
+    return banner
+
+
 def footer():
     # Le mot-symbole et son dégradé restent synchronisés avec la bannière officielle.
     ET.register_namespace("", "http://www.w3.org/2000/svg")
@@ -60,9 +82,9 @@ def footer():
             + landscape(WIDE, 176, LAVENDER, DIAMOND, 1.4)
             + particles(21, 28, (60, 20, 1080, 130), AMBIENT, clear=(315, 0, 575, 175))
             + f'<g transform="translate(354 -98) scale(.416)">{mark}</g>'
-            + text(600, 136, TAGLINE, 28, "#E0E5F6", "medium", "middle"))
+            + text(600, 136, t(TAGLINE), 28, "#E0E5F6", "medium", "middle"))
     defs = gradient + geode(LAVENDER) + glow("mist", AMETHYST, .4) + glow("blue", CYAN, .26)
-    return document(WIDE, 176, f"Armor+. {TAGLINE}", body, defs, radius=24)
+    return document(WIDE, 176, f"Armor+. {t(TAGLINE)}", body, defs, radius=24)
 
 
 def header(title, subtitle, name):
@@ -76,6 +98,7 @@ def header(title, subtitle, name):
 
 
 def badge(name, label, value):
+    label, value = t(label), t(value)
     size, x = 13, 30
     middle = x + measure(label, size, "body") + (6 if label else 0)
     width = round(middle + measure(value, size, "bold") + 11)
@@ -85,23 +108,23 @@ def badge(name, label, value):
 
 
 def button(name, label, color):
-    width, height = 112, 72
+    width, height, label = 112, 72, t(label)
     body = (box(.5, .5, width - 1, height - 1, 11, NAVY, BORDER, 1) + light("tint", 56, 6, 62, 47)
             + icon(name, 42, 9, 28) + text(56, 57, label, 13.5, SNOW, "bold", "middle", fit=102))
     return document(width, height, label, body, glow("tint", color, .24))
 
 
 def feature(name, title, description, command, color):
-    width, height = 600, 238
+    width, height, title, description = 600, 238, t(title), t(description)
     body = (f'<rect width="600" height="238" fill="{NAVY}"/>'
             + light("tint", 48, 36, 217, 153) + icon(name, 28, 27, 50)
             + text(99, 65, title, 35, SNOW, "title", fit=430)
             + '<path d="M541 65l24-24m-20 0h20v20" fill="none" stroke="#8594B8" stroke-width="3"/>'
             + paragraph(32, 113, description, 26, 539, "#C3CDE6", leading=1.3))
     if command:
-        body += pill(29, 169, command, 23, color, MIDNIGHT, BORDER, fit=530)[0]
+        body += pill(29, 169, t(command), 23, color, MIDNIGHT, BORDER, fit=530)[0]
     else:
-        body += icon("check", 32, 176, 30) + text(78, 201, "Objet original conservé", 24, color, "medium")
+        body += icon("check", 32, 176, 30) + text(78, 201, t("Objet original conservé"), 24, color, "medium")
     return document(width, height, f"{title}. {description}", body, glow("tint", color, .18), radius=20)
 
 
@@ -178,6 +201,7 @@ def look_background(key, body="", title=None):
 
 def look_card(key):
     render, name, command, color, _, note = LOOKS[key]
+    name, note = t(name), t(note)
     ink = {"shadow": "#C2A0FF", "blue-city": "#9FBFFF", "red-city": "#FF8490"}.get(key, color)
     body = (figure(render, 86, 28, 228)
             + f'<rect y="409" width="400" height="131" fill="{NAVY}"/>'
@@ -193,7 +217,7 @@ def _facts(y, items, width=WIDE):
     """Bandeau de propriétés conservées."""
     step, body = (width - 96) / len(items), []
     for index, (name, label) in enumerate(items):
-        x = 48 + index * step
+        x, label = 48 + index * step, t(label)
         shown = 40 + 14 + measure(label, 26, "bold")
         body.append(icon(name, x + (step - shown) / 2, y + 20, 40) + text(x + (step - shown) / 2 + 54, y + 49, label, 26, SNOW, "bold"))
     return box(48, y, width - 96, 80, 18, NAVY, BORDER) + "".join(body)
@@ -212,15 +236,15 @@ def before_after():
     for name, x, label, command, color in states:
         defs += glow(name, color, .32)
         body += [light(name, x, 226, 238, 241), stage(x, 355, color), figure(name, x - 108, 36, 216),
-                 text(x, 459, label, 43, SNOW, "title", "middle", fit=351),
+                 text(x, 459, t(label), 43, SNOW, "title", "middle", fit=351),
                  text(x, 507, command, 29, color, "mono", "middle", fit=350)]
     for x, color in ((406, DIAMOND), (794, "#60EDAF")):
         body += [f'<path d="M{x} 47v292" stroke="{color}" stroke-opacity=".28" stroke-width="2"/>',
                  particles(x, 23, (x - 34, 60, 68, 267), (color, SNOW), (4, 6, 8, 10), clear=(x-38, 144, 78, 99)),
                  f'<path d="M{x - 12} 164l25 25-25 25" stroke="{color}" stroke-width="8" fill="none"/>']
     body += [_facts(552, KEPT)]
-    return document(WIDE, 672, "Armure équipée, cachée puis personnalisée avec le golem. Même protection, "
-                    "mêmes enchantements et usure normale.", "".join(body), defs, radius=24)
+    return document(WIDE, 672, t("Armure équipée, cachée puis personnalisée avec le golem. Même protection, "
+                                "mêmes enchantements et usure normale."), "".join(body), defs, radius=24)
 
 
 def _arrow(x, y, length, color):
@@ -307,9 +331,10 @@ def roleplay():
         x = 216 + index * 384
         body += [light(name, x, 220, 210, 230), floor(x - 92, 340, 84, color), floor(x + 92, 340, 84, color),
                  figure(name, x - 184, 64, 184), figure(f"{name}-back", x, 64, 184),
-                 text(x, 414, label, 34, SNOW, "title", "middle"), text(x, 448, "devant et derrière", 23, SLATE, "body", "middle")]
-    return document(WIDE, 484, "Trois tenues de roleplay : un chapeau, une veste et une cape, de face et de dos.", "".join(body),
-                    "".join(glow(name, color, .34) for name, _, color in outfits), radius=28)
+                 text(x, 414, t(label), 34, SNOW, "title", "middle"),
+                 text(x, 448, t("devant et derrière"), 23, SLATE, "body", "middle")]
+    return document(WIDE, 484, t("Trois tenues de roleplay : un chapeau, une veste et une cape, de face et de dos."),
+                    "".join(body), "".join(glow(name, color, .34) for name, _, color in outfits), radius=28)
 
 
 def texture_files():

@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/branding/header-appearances.svg" width="100%" alt="Apparences"></p>
 
-<p align="center"><a href="../README.md">Accueil</a> · <a href="installation.md">Installation</a> · <a href="commands.md">Commandes</a> · <a href="permissions.md">Permissions</a> · <b>Apparences</b> · <a href="configuration.md">Configuration</a> · <a href="custom-armors.md">Création</a> · <a href="faq.md">FAQ</a></p>
+<p align="center"><a href="../README.fr.md">Accueil</a> · <a href="installation.md">Installation</a> · <a href="commands.md">Commandes</a> · <a href="permissions.md">Permissions</a> · <b>Apparences</b> · <a href="configuration.md">Configuration</a> · <a href="custom-armors.md">Création</a> · <a href="faq.md">FAQ</a></p>
 
 Une apparence ne s’affiche que sur les pièces équipées. Ton choix persiste après déconnexion. Les élytres, les têtes et les citrouilles restent visibles.
 

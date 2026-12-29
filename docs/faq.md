@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/branding/header-faq.svg" width="100%" alt="FAQ"></p>
 
-<p align="center"><a href="../README.md">Accueil</a> · <a href="installation.md">Installation</a> · <a href="commands.md">Commandes</a> · <a href="permissions.md">Permissions</a> · <a href="appearances.md">Apparences</a> · <a href="configuration.md">Configuration</a> · <a href="custom-armors.md">Création</a> · <b>FAQ</b></p>
+<p align="center"><a href="../README.fr.md">Accueil</a> · <a href="installation.md">Installation</a> · <a href="commands.md">Commandes</a> · <a href="permissions.md">Permissions</a> · <a href="appearances.md">Apparences</a> · <a href="configuration.md">Configuration</a> · <a href="custom-armors.md">Création</a> · <b>FAQ</b></p>
 
 [Principe](#comment-ça-marche) · [Affichage](#rien-ne-change-en-jeu) · [Erreurs de création](#créer-une-armure) · [Limites](#limites)
 

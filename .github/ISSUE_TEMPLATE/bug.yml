@@ -1,0 +1,49 @@
+name: Bug report · Signaler un bug
+description: Something does not work as described. · Quelque chose ne marche pas comme prévu.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: You can answer in English or French. · Tu peux répondre en anglais ou en français.
+  - type: input
+    id: armorplus
+    attributes:
+      label: Armor+ version · Version d'Armor+
+      description: Shown by `/version ArmorPlus`.
+      placeholder: 3.1.0
+    validations:
+      required: true
+  - type: input
+    id: paper
+    attributes:
+      label: Server version · Version du serveur
+      description: The full line shown by `/version`. · La ligne complète affichée par `/version`.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happens, and what did you expect? · Que se passe-t-il, et qu'attendais-tu ?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce · Étapes pour reproduire
+      placeholder: |
+        1. Put on a diamond chestplate
+        2. Type /armor hide
+        3. …
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Server log · Journal du serveur
+      description: The error from `logs/latest.log`, if there is one. Remove IP addresses and passwords. · L'erreur, sans adresse IP ni mot de passe.
+      render: text
+  - type: textarea
+    id: context
+    attributes:
+      label: Anything else · Autres informations
+      description: Other plugins, client mods, screenshots, or the related part of `config.yml`. · Autres plugins, mods, captures ou extrait de `config.yml`.

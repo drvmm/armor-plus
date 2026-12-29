@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/branding/header-installation.svg" width="100%" alt="Installation"></p>
 
-<p align="center"><a href="../README.md">Accueil</a> · <b>Installation</b> · <a href="commands.md">Commandes</a> · <a href="permissions.md">Permissions</a> · <a href="appearances.md">Apparences</a> · <a href="configuration.md">Configuration</a> · <a href="custom-armors.md">Création</a> · <a href="faq.md">FAQ</a></p>
+<p align="center"><a href="../README.fr.md">Accueil</a> · <b>Installation</b> · <a href="commands.md">Commandes</a> · <a href="permissions.md">Permissions</a> · <a href="appearances.md">Apparences</a> · <a href="configuration.md">Configuration</a> · <a href="custom-armors.md">Création</a> · <a href="faq.md">FAQ</a></p>
 
 [Prérequis](#1-vérifier-les-prérequis) · [Compilation](#2-obtenir-le-plugin) · [Premier essai](#5-premier-essai) · [Sauvegarde](#sauvegarder) · [Migration](#mettre-à-jour)
 
@@ -118,4 +118,4 @@ Suis les étapes de la 2.0. Les joueurs doivent en plus refaire leur choix une f
 
 <p align="center"><img src="assets/dividers/fragments.svg" width="100%" alt=""></p>
 
-<p align="center"><a href="../README.md">← Accueil</a> · <a href="commands.md">Commandes →</a></p>
+<p align="center"><a href="../README.fr.md">← Accueil</a> · <a href="commands.md">Commandes →</a></p>

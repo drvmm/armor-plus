@@ -19,4 +19,4 @@ visuels sont des PNG à envoyer à la main.
 
 - **Modrinth** : 5 Mo maximum par image, et un titre pour chacune.
 - **Hangar** : si l'éditeur ne prend que des adresses d'images, publie d'abord les PNG à un endroit public que tu contrôles.
-- **Licence** : ce dépôt n'en a pas encore. Choisis-en une avant de publier.
+- **Licence** : choisis « GPL-3.0 », comme dans le fichier [`LICENSE`](../../LICENSE).

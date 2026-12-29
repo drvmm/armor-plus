@@ -15,7 +15,8 @@ from theme import JAVA, MINECRAFT, ROOT, VERSION
 DOCS = ROOT / "docs"
 ASSETS = DOCS / "assets"
 CODE = ROOT / "src/main/java/fr/drvm/armorplus"
-PAGES = [ROOT / "README.md", *sorted(DOCS.glob("*.md")), *sorted((DOCS / "platforms").glob("*.md"))]
+READMES = [ROOT / "README.md", ROOT / "README.fr.md"]
+PAGES = [*READMES, ROOT / "CHANGELOG.md", ROOT / "SECURITY.md", *sorted(DOCS.glob("*.md")), *sorted((DOCS / "platforms").glob("*.md"))]
 # Images sans page : à réutiliser librement, ou exportées pour les plateformes.
 UNUSED_ALLOWED = ("branding/logo.svg", "icons/", "backgrounds/", "dividers/", "armors/renders/", "exports/")
 
@@ -60,6 +61,24 @@ def check_links():
         name = image.relative_to(ASSETS).as_posix()
         if image not in used and not name.startswith(UNUSED_ALLOWED):
             problems.append(f"image inutilisée : {name}")
+
+
+def check_translation():
+    """Les deux README ont les mêmes sections, les mêmes liens, les mêmes images et les mêmes commandes."""
+    outlines = []
+    for page in READMES:
+        text = page.read_text().replace("docs/assets/en/", "docs/assets/")
+        links = set(re.findall(r"\]\(([^)#\s][^)\s]*)\)", text) + re.findall(r'(?:href|src)="([^"#][^"]*)"', text))
+        outlines.append({
+            "titres": re.findall(r"^(#+) ", without_code(text), re.M),
+            "liens": links - {readme.name for readme in READMES},
+            "commandes": set(re.findall(r"/armor(?: [a-z]+)?(?: \w+)?", text)),
+        })
+    for what, english in outlines[0].items():
+        french = outlines[1][what]
+        if english != french:
+            detail = sorted(english ^ french) if isinstance(english, set) else f"{len(english)} et {len(french)}"
+            problems.append(f"README : {what} différents entre l'anglais et le français, {detail}")
 
 
 def check_svg():
@@ -109,10 +128,12 @@ def check_source():
     manifest = (ROOT / "src/main/resources/plugin.yml").read_text()
     registered = set(re.findall(r"^  (armorplus\.[a-z]+):$", manifest, re.M))
     compare("permission déclarée dans plugin.yml", registered, permissions)
-    readme = (ROOT / "README.md").read_text()
-    for label in (f"Version {VERSION}", f"Minecraft {MINECRAFT}", f"Java {JAVA}"):
-        if f'alt="{label}"' not in readme:
-            problems.append(f"README : version du badge incorrecte, attendu {label}")
+    for page in READMES:
+        for label in (f"Version {VERSION}", f"Minecraft {MINECRAFT}", f"Java {JAVA}"):
+            if f'alt="{label}"' not in page.read_text():
+                problems.append(f"{page.name} : version du badge incorrecte, attendu {label}")
+    if not re.search(rf"^## {re.escape(VERSION)} ", (ROOT / "CHANGELOG.md").read_text(), re.M):
+        problems.append(f"CHANGELOG.md : aucune section pour la version {VERSION}")
     if f'paperDevBundle("{MINECRAFT}.' not in (ROOT / "build.gradle.kts").read_text():
         problems.append("Le bundle Paper ne correspond pas à la version de plugin.yml")
 
@@ -132,6 +153,7 @@ def check_source():
 
 
 check_links()
+check_translation()
 check_svg()
 check_source()
 print("\n".join(problems) or f"{len(PAGES)} pages vérifiées : aucun problème.")
