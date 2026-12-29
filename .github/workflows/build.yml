@@ -1,16 +1,18 @@
-# Compile le plugin sur le VPS (runner auto-hébergé) et publie le jar.
-# Volontairement sans déclencheur pull_request : le code d'une PR externe ne doit jamais
-# s'exécuter sur le VPS. Seuls les pushs sur main et les tags du propriétaire lancent ce workflow.
+# Compile et teste le plugin, y compris pour les PR externes, puis publie le jar depuis main et les tags.
+#
+# Uniquement sur les machines de GitHub. Ne rattache pas de machine personnelle à ce dépôt public : une PR peut
+# modifier ce fichier, donc choisir la machine qui exécute son code.
 name: build
 
 on:
   push:
     branches: [main]
     tags: ['v*']
+  pull_request:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: build-${{ github.ref }}
@@ -18,37 +20,76 @@ concurrency:
 
 jobs:
   build:
-    runs-on: [self-hosted, linux, armor-plus]
+    runs-on: ubuntu-latest
     timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: gradle
+
+      - name: Compiler et tester
+        run: ./gradlew build
+
+      - name: Vérifier la documentation
+        run: python3 docs/tools/check.py
+
+      # Nom fixe, pour que les liens de téléchargement du README ne changent jamais.
+      - name: Préparer le jar
+        run: cp build/libs/ArmorPlus-*.jar build/libs/ArmorPlus.jar
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ArmorPlus
+          path: build/libs/
+          if-no-files-found: error
+
+  # Seul job autorisé à écrire dans le dépôt. Il ne compile rien et ne tourne jamais pour une PR.
+  publish:
+    needs: build
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      # Priorité basse et sans démon Gradle : le VPS héberge d'autres services.
-      - name: Compiler et tester
-        run: nice -n 15 ./gradlew --no-daemon --max-workers=2 build
+      - uses: actions/download-artifact@v8
+        with:
+          name: ArmorPlus
+          path: release
 
-      - name: Préparer le jar
+      # Les notes viennent de CHANGELOG.md : section de la version pour un tag, « Unreleased » pour main.
+      - name: Lire les notes de version
         run: |
-          jar=$(ls build/libs/ArmorPlus-*.jar | head -1)
-          cp "$jar" build/libs/ArmorPlus.jar
-          echo "JAR=$jar" >> "$GITHUB_ENV"
+          section=Unreleased
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then section="${GITHUB_REF_NAME#v}"; fi
+          awk -v section="$section" '/^## /{found = ($2 == section); next} found' CHANGELOG.md > notes.md
 
       # Chaque push sur main remplace la pré-version « dev » :
       # https://github.com/drvmm/armor-plus/releases/download/dev/ArmorPlus.jar
       - name: Publier la version de développement
         if: github.ref == 'refs/heads/main'
         run: |
+          printf '\nBuilt automatically from %s. For a stable version, use the [latest release](https://github.com/%s/releases/latest).\n' \
+            "${GITHUB_SHA::7}" "$GITHUB_REPOSITORY" >> notes.md
           gh release delete dev --cleanup-tag --yes 2>/dev/null || true
-          gh release create dev build/libs/ArmorPlus.jar "$JAR" build/libs/example-pack.zip \
-            --target "$GITHUB_SHA" --prerelease --title "Dernière version de main" \
-            --notes "Compilée automatiquement depuis ${GITHUB_SHA::7}. Version stable : la dernière release taguée."
+          gh release create dev release/* --target "$GITHUB_SHA" --prerelease \
+            --title "Latest build of main" --notes-file notes.md
 
       # Un tag vX.Y.Z publie une version stable :
       # https://github.com/drvmm/armor-plus/releases/latest/download/ArmorPlus.jar
       - name: Publier la version stable
         if: startsWith(github.ref, 'refs/tags/v')
         run: |
-          gh release create "$GITHUB_REF_NAME" build/libs/ArmorPlus.jar "$JAR" build/libs/example-pack.zip \
-            --verify-tag --latest --title "Armor+ ${GITHUB_REF_NAME#v}" --generate-notes
+          version="${GITHUB_REF_NAME#v}"
+          test -f "release/ArmorPlus-$version.jar" || { echo "::error::Le projet n'est pas en version $version"; exit 1; }
+          grep -q '[^[:space:]]' notes.md || { echo "::error::CHANGELOG.md n'a pas de section $version"; exit 1; }
+          gh release create "$GITHUB_REF_NAME" release/* --verify-tag --latest \
+            --title "Armor+ $version" --notes-file notes.md
